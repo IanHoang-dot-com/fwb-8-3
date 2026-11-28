@@ -18,6 +18,8 @@ Trang một trang có link NFC riêng cho từng thành viên. Người xem đ�
 
 Trong **Quản lý**, nhập tên, nhóm và ảnh để thêm thành viên; mỗi người nhận một `id` riêng để tạo link NFC. Thành viên thêm sau được lưu trên Supabase và hiện ở mọi thiết bị. Kho hiện có thể phục vụ khoảng 20 thành viên; thêm hoặc sửa thông tin bằng chức năng quản lý.
 
+Ảnh cá nhân được dùng ở lời chào riêng, avatar lời chúc và dải ảnh “Những gương mặt thân quen”. Ảnh nhóm dùng trong khung tập thể cạnh phần nội dung. Mẫu folder ở `mau-thanh-vien/`; ảnh nhóm thật có thể đặt trong `images/anh-nhom.jpg` và cập nhật `teamPhoto` trong `site-config.js`.
+
 Mã nhóm là mã dùng chung: ai biết mã đều có thể gửi nội dung. Trang không xác minh giới tính hay danh tính người gửi, nên việc chỉ nam sử dụng mã được kiểm soát theo nhóm.
 
 ## Xóa comment thử

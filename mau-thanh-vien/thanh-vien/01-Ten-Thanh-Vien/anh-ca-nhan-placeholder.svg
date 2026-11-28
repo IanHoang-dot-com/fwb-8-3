@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" role="img" aria-labelledby="title desc">
+  <title id="title">Khung ảnh cá nhân</title><desc id="desc">Vị trí thay bằng ảnh chân dung của thành viên.</desc>
+  <rect width="600" height="760" fill="#fff8f2"/><rect x="34" y="34" width="532" height="692" rx="18" fill="#fff0f5" stroke="#e4374b" stroke-opacity=".28" stroke-width="4"/>
+  <circle cx="300" cy="282" r="112" fill="#ffd6e3"/><path d="M112 610c0-130 82-220 188-220s188 90 188 220v44H112z" fill="#ff8fb1" opacity=".78"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Quicksand,Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="2" fill="#7a1f33">THAY BẰNG ẢNH CÁ NHÂN</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="title desc">
+  <title id="title">Khung ảnh tập thể Friends With Badminton</title>
+  <desc id="desc">Ảnh minh họa nhẹ nhàng, chờ được thay bằng ảnh nhóm thật.</desc>
+  <rect width="960" height="720" fill="#fff8f2"/>
+  <circle cx="135" cy="120" r="75" fill="#ffd6e3" opacity=".72"/>
+  <circle cx="830" cy="610" r="110" fill="#ff8fb1" opacity=".22"/>
+  <rect x="95" y="80" width="770" height="560" rx="18" fill="#fff0f5" stroke="#e4374b" stroke-opacity=".25" stroke-width="3"/>
+  <g fill="#ff8fb1" opacity=".7">
+    <circle cx="340" cy="290" r="56"/><circle cx="480" cy="255" r="64"/><circle cx="620" cy="290" r="56"/>
+  </g>
+  <g fill="#ffd6e3">
+    <path d="M230 500c0-70 49-118 110-118s110 48 110 118v45H230z"/>
+    <path d="M345 500c0-83 59-138 135-138s135 55 135 138v45H345z"/>
+    <path d="M510 500c0-70 49-118 110-118s110 48 110 118v45H510z"/>
+  </g>
+  <path d="M449 120c-40-55-110 5-45 58l76 58 76-58c65-53-5-113-45-58l-31 40z" fill="#e4374b" opacity=".82"/>
+  <text x="480" y="590" text-anchor="middle" font-family="Quicksand,Arial,sans-serif" font-size="26" font-weight="700" letter-spacing="3" fill="#7a1f33">THAY BẰNG ẢNH NHÓM FWB</text>
+</svg>

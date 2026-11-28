@@ -51,6 +51,10 @@
     const personal=members.find(m=>m.id===recipientSlug);
     if(personal){$('#recipientBanner').hidden=false;$('#recipientName').textContent=personal.name;$('#heroTitle').innerHTML=`${escapeHtml(personal.name)},<br><em>hôm nay là của bạn</em>`;$('#heroLead').textContent='Móc khóa nhỏ này mở ra một góc thương mến mà cả đội đã dành riêng cho bạn.';const heroImg=$('#heroPhoto'),placeholder=$('#heroPlaceholder');heroImg.hidden=!personal.photo;placeholder.hidden=Boolean(personal.photo);if(personal.photo){heroImg.src=personal.photo;heroImg.alt=`${personal.name}, thành viên Friends With Badminton`;}else placeholder.textContent=initial(personal.name);document.title=`Dành cho ${personal.name} • 8/3 FWB`;}
     $('#wishForm [name=recipient]').innerHTML=members.map(m=>`<option value="${escapeHtml(m.id)}" ${m.id===recipientSlug?'selected':''}>${escapeHtml(m.name)} · ${escapeHtml(m.team||'FWB')}</option>`).join('');
+    const galleryMembers=members.filter(m=>m.photo);
+    $('#peopleGallery').hidden=!galleryMembers.length;
+    $('#memberGallery').innerHTML=galleryMembers.map((m,i)=>`<figure class="member-portrait" style="--portrait-order:${i%5}"><div class="member-photo-frame"><img src="${escapeHtml(m.photo)}" alt="Ảnh cá nhân của ${escapeHtml(m.name)}" loading="lazy" decoding="async"></div><figcaption><strong>${escapeHtml(m.name)}</strong><span>${escapeHtml(m.team||'Friends With Badminton')}</span></figcaption></figure>`).join('');
+    if(CONFIG.teamPhoto)$('#teamPhoto').src=CONFIG.teamPhoto;
     $('#memoryGrid').innerHTML=memories.length?memories.map(mem=>`<article class="memory-tile">${mediaMarkup(mem.media_url||mem.media,mem.media_type||'') }<p>${escapeHtml(mem.caption)}</p></article>`).join(''):'<div class="memory-empty">Album đang chờ những tấm ảnh, video và lời nhắn đầu tiên ♡</div>';
     $('#memberList').innerHTML=members.map(m=>`<div class="member-row"><span>${escapeHtml(m.name)} · ${escapeHtml(m.team||'FWB')}</span><button data-copy="${escapeHtml(m.id)}">Sao chép link NFC</button></div>`).join('');
   }

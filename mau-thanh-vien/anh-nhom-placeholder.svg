@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="title desc">
+  <title id="title">Khung ảnh nhóm</title><desc id="desc">Vị trí thay bằng ảnh nhóm thật của tập thể.</desc>
+  <rect width="960" height="720" fill="#fff8f2"/><rect x="54" y="54" width="852" height="612" rx="20" fill="#fff0f5" stroke="#e4374b" stroke-opacity=".3" stroke-width="4"/>
+  <circle cx="360" cy="285" r="70" fill="#ff8fb1"/><circle cx="480" cy="250" r="82" fill="#ffd6e3"/><circle cx="600" cy="285" r="70" fill="#ff8fb1"/>
+  <path d="M200 520c0-85 65-145 145-145s145 60 145 145v42H200zM370 520c0-98 48-168 110-168s110 70 110 168v42H370zM470 520c0-85 65-145 145-145s145 60 145 145v42H470z" fill="#ffd6e3"/>
+  <text x="480" y="620" text-anchor="middle" font-family="Quicksand,Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="3" fill="#7a1f33">THAY BẰNG ẢNH NHÓM THẬT</text>
+</svg>
