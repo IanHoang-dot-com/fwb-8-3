@@ -28,6 +28,8 @@ create table if not exists public.comments (
   created_at timestamptz not null default now()
 );
 
+alter table public.comments add column if not exists media_items jsonb not null default '[]'::jsonb;
+
 create table if not exists public.reactions (
   wish_id uuid primary key references public.wishes(id) on delete cascade,
   count integer not null default 0 check (count >= 0)
@@ -73,7 +75,10 @@ grant usage on schema public to service_role;
 grant all privileges on table public.members, public.wishes, public.comments, public.reactions, public.memories to service_role;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('fwb-media', 'fwb-media', true, 12582912, array['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/mp4','audio/wav','audio/ogg','video/mp4','video/quicktime','video/webm'])
-on conflict (id) do update set public = true, file_size_limit = 12582912;
+values ('fwb-media', 'fwb-media', true, 25165824, array['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/mp4','audio/wav','audio/ogg','video/mp4','video/quicktime','video/webm'])
+on conflict (id) do update set public = true, file_size_limit = 25165824, allowed_mime_types = excluded.allowed_mime_types;
 
 create policy "Public can read FWB media" on storage.objects for select to anon, authenticated using (bucket_id = 'fwb-media');
+drop policy if exists "Public can upload FWB comment media" on storage.objects;
+create policy "Public can upload FWB comment media" on storage.objects for insert to anon, authenticated
+with check (bucket_id = 'fwb-media' and (storage.foldername(name))[1] = 'comments');

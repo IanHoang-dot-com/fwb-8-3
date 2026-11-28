@@ -18,8 +18,20 @@ Deno.serve(async req => {
   if (body.action === "comment") {
     const author = String(body.author || "").trim().slice(0, 60), message = String(body.message || "").trim().slice(0, 240);
     if (!body.wishId || !author || !message) return reply({ error: "Điền tên và lời nhắn." }, 400);
-    const { data, error } = await supabase.from("comments").insert({ wish_id: body.wishId, author, message }).select().single();
-    return error ? reply({ error: "Không lưu được lời nhắn." }, 502) : reply({ comment: data });
+    const allowedMedia = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/quicktime", "video/webm"]);
+    const mediaItems = Array.isArray(body.mediaItems) ? body.mediaItems : [];
+    if (mediaItems.length > 5) return reply({ error: "Mỗi lời nhắn đính kèm tối đa 5 ảnh/video." }, 400);
+    for (const item of mediaItems) {
+      const expectedPrefix = `${Deno.env.get("SUPABASE_URL")}/storage/v1/object/public/fwb-media/comments/${body.wishId}/`;
+      if (typeof item?.url !== "string" || !item.url.startsWith(expectedPrefix) || !allowedMedia.has(item.type)) return reply({ error: "Tệp đính kèm không hợp lệ." }, 400);
+    }
+    const { data, error } = await supabase.from("comments").insert({ wish_id: body.wishId, author, message, media_items: mediaItems }).select().single();
+    if (error) {
+      const paths = mediaItems.map((item: { url: string }) => item.url.split("/storage/v1/object/public/fwb-media/")[1]).filter(Boolean);
+      if (paths.length) await supabase.storage.from("fwb-media").remove(paths);
+      return reply({ error: "Không lưu được lời nhắn." }, 502);
+    }
+    return reply({ comment: data });
   }
   return reply({ error: "Unknown action" }, 400);
 });

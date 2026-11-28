@@ -2,6 +2,12 @@
 
 Trang một trang có link NFC riêng cho từng thành viên. Người xem đọc lời chúc, đoán người viết, thả tim, bình luận và xem album. Nhóm nam dùng mã chung để gửi lời chúc, ảnh, video, ghi âm, thêm thành viên và đăng kỷ niệm.
 
+Khách truy cập có thể gửi comment kèm tối đa 5 ảnh/video cùng lúc; mỗi tệp tối đa 24 MB. Tệp được lưu trong kho Supabase chung.
+
+## Bật upload ảnh/video trong comment
+
+Sau khi cập nhật website, áp dụng `supabase/migrations/202611280001_comment_media.sql` trong **Supabase Dashboard → SQL Editor → New query → Run**. Sau đó deploy lại Edge Function `community-action` bằng nội dung trong `supabase/functions/community-action/index.ts`. Tính năng chỉ dùng được sau khi migration và function mới đã được áp dụng; bucket `fwb-media` giới hạn mỗi tệp 24 MB.
+
 ## Xem trang
 
 - Mở `index.html` trong thư mục này để xem mã trang; có thể mở file trực tiếp hoặc dùng Live Server trong VS Code.
