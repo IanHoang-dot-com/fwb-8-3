@@ -1,0 +1,32 @@
+# Friends With Badminton · 8/3
+
+Trang một trang có link NFC riêng cho từng thành viên. Người xem đọc lời chúc, đoán người viết, thả tim, bình luận và xem album. Nhóm nam dùng mã chung để gửi lời chúc, ảnh, video, ghi âm, thêm thành viên và đăng kỷ niệm.
+
+## Xem trang
+
+- Mở `index.html` trong thư mục này để xem mã trang; có thể mở file trực tiếp hoặc dùng Live Server trong VS Code.
+- Bản xem thử hiện tại đã nối Supabase. Khi có mạng, dữ liệu thành viên, lời chúc, bình luận, lượt tim và album được đọc/lưu trên kho chung.
+- Project Supabase và cấu hình công khai đã được đặt trong `site-config.js`; mã nhóm được giữ ở Edge Function Secret, không nằm trong file trang.
+
+## Đưa trang lên mạng để quét NFC
+
+1. Repository GitHub Pages của dự án: `https://github.com/IanHoang-dot-com/fwb-8-3`. Đặt toàn bộ nội dung thư mục `fwb-8-3` ở thư mục gốc repository; giữ nguyên `images`, `music`, `supabase` và `site-config.js`.
+2. Địa chỉ trang dự kiến: `https://ianhoang-dot-com.github.io/fwb-8-3/`. Mở URL trên điện thoại để kiểm tra thành viên và dữ liệu được tải từ Supabase.
+3. Vào **Quản lý** → **Sao chép link NFC** để lấy link theo từng thành viên. Chỉ ghi URL đã xuất bản lên móc khóa; link `localhost`/xem thử chỉ mở trên máy đang chạy trang.
+
+## Thành viên và lời chúc
+
+Trong **Quản lý**, nhập tên, nhóm và ảnh để thêm thành viên; mỗi người nhận một `id` riêng để tạo link NFC. Thành viên thêm sau được lưu trên Supabase và hiện ở mọi thiết bị. Kho hiện có thể phục vụ khoảng 20 thành viên; thêm hoặc sửa thông tin bằng chức năng quản lý.
+
+Mã nhóm là mã dùng chung: ai biết mã đều có thể gửi nội dung. Trang không xác minh giới tính hay danh tính người gửi, nên việc chỉ nam sử dụng mã được kiểm soát theo nhóm.
+
+## Xóa comment thử
+
+Trong Supabase Dashboard, mở **Table Editor** → bảng `comments`, tìm dòng theo nội dung hoặc tên người gửi, rồi chọn dòng và bấm **Delete row**. Cách này chỉ xóa comment. Nếu xóa lời chúc ở bảng `wishes`, các comment thuộc lời chúc đó cũng tự xóa theo.
+
+## Những phần được giữ từ mẫu
+
+- Font Pacifico, Quicksand và Lobster.
+- Bảng màu `#e4374b`, `#b81d33`, `#ff8fb1`, `#ffd6e3`, `#fff0f5`, `#fff8f2`, `#7a1f33`.
+- Bài “Pick Anh” — EMILY ft. Dangrangto (`music/song.mp3`). Trang tự thử phát nhạc khi mở. Nếu trình duyệt chặn autoplay, nhạc sẽ thử phát lại ở thao tác chạm/phím đầu tiên; người xem cũng có thể dùng nút nhạc.
+- Ảnh mẫu Khánh Linh (`images/khanh-linh.jpg`).

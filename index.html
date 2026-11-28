@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff0f5">
+  <meta name="description" content="Những lời chúc 8/3 dành riêng cho các cô gái Friends With Badminton.">
+  <title>8/3 • Friends With Badminton</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&family=Lobster&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="hearts" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Friends With Badminton, trang chủ"><span class="brand-mark">FWB</span><span>Friends With<br>Badminton</span></a>
+    <div class="top-actions"><button class="quiet-button" id="writeOpen">Gửi lời chúc <span aria-hidden="true">✍</span></button><button class="music-button" id="musicToggle" aria-label="Phát nhạc">▶</button></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> 8 tháng 3 · Một ngày dành riêng cho bạn</p>
+        <h1 id="heroTitle">Gửi những cô gái<br><em>tuyệt vời nhất</em></h1>
+        <p class="hero-lead" id="heroLead">Mỗi lời chúc là một điều nhỏ xinh, được gửi từ những người luôn vui vì có bạn trong đội.</p>
+        <div class="hero-actions"><a class="primary-button" href="#wishes">Mở những lời chúc <span>↓</span></a><span class="count-note"><b id="wishCount">0</b> lời nhắn đang chờ bạn</span></div>
+      </div>
+      <div class="hero-art" aria-label="Minh họa ngày 8/3">
+        <div class="sunburst"></div><div class="hero-sticker sticker-flower">✿</div>
+        <div class="hero-photo"><img id="heroPhoto" src="images/khanh-linh.jpg" alt="Khánh Linh, thành viên Friends With Badminton"><div class="hero-placeholder" id="heroPlaceholder" hidden></div><span class="photo-caption">một phần của<br>điều tuyệt vời ✦</span></div>
+        <span class="float-note note-one">♡</span><span class="float-note note-two">✦</span>
+        <div class="mini-card"><span>GỬI BẠN</span><strong>một chút<br>thương mến</strong><span class="mini-heart">♥</span></div>
+      </div>
+      <div class="scroll-hint">KÉO XUỐNG ĐỂ KHÁM PHÁ <span>⌄</span></div>
+    </section>
+
+    <section class="recipient-banner" id="recipientBanner" hidden>
+      <span class="recipient-icon">♡</span><div><small>MÓC KHÓA NÀY DÀNH CHO</small><strong id="recipientName"></strong><p>Lời nhắn đầu tiên là dành riêng cho bạn đó!</p></div><button class="banner-close" id="bannerClose" aria-label="Đóng">×</button>
+    </section>
+
+    <section class="intro-row" id="wishes"><div><p class="eyebrow">GÓC NHỎ CỦA CHÚNG MÌNH</p><h2>Mỗi người một lời thương <span>♡</span></h2></div><p class="intro-aside">Đọc lời chúc, đoán xem ai viết — rồi cùng nhau bật mí nhé.</p></section>
+    <nav class="team-filter" id="teamFilter" aria-label="Lọc theo nhóm"></nav>
+    <div class="wish-layout"><div class="wish-grid" id="wishGrid" aria-live="polite"></div><aside class="side-note"><div class="note-illustration">✿<span>♡</span></div><p class="eyebrow">LỜI NHẮN TỪ CẢ ĐỘI</p><h3>Ở đây luôn có một chỗ cho bạn.</h3><p>Từ những buổi cầu lông hết mình đến những lần cười không dứt — tụi mình vui vì có bạn trong hành trình này.</p><button class="text-button" id="groupWishOpen">Đọc lời chúc chung <span>→</span></button></aside></div>
+
+    <section class="together"><div class="together-image"><img src="images/khanh-linh.jpg" alt="Khoảnh khắc của các thành viên Friends With Badminton"><span class="image-badge">TEAM FWB · 8/3</span></div><div class="together-copy"><p class="eyebrow">MỘT TẬP THỂ, NHIỀU ĐIỀU ĐÁNG NHỚ</p><h2>Vì có bạn,<br>đội mình <em>vui hơn.</em></h2><p>Ngày nào đó, khi nhìn lại những bức ảnh này, mong bạn vẫn nhớ rằng bạn đã làm cho tập thể mình đặc biệt đến thế nào.</p><button class="primary-button" id="addMemoryOpen">Thêm một kỷ niệm <span>＋</span></button></div><span class="together-doodle" aria-hidden="true">♡</span></section>
+
+    <section class="memory-section"><div class="intro-row"><div><p class="eyebrow">ALBUM CỦA TỤI MÌNH</p><h2>Những khoảnh khắc <span>✨</span></h2></div><p class="intro-aside">Ảnh vui, video ngắn hoặc một mẩu ghi âm — bạn nam có thể gửi thêm ở đây.</p></div><div class="memory-grid" id="memoryGrid"></div></section>
+    <section class="closing"><span>✿</span><p>Cảm ơn vì đã là một phần của</p><h2>Friends With Badminton</h2><small>Gửi đến những cô gái tuyệt vời — với thật nhiều thương mến, 8/3.</small></section>
+  </main>
+  <footer><span>Made with ♡ by Friends With Badminton</span><button class="footer-admin" id="manageOpen">Quản lý</button></footer>
+
+  <div class="modal" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden><div class="modal-backdrop" data-close></div><div class="modal-panel"><button class="modal-x" data-close aria-label="Đóng">×</button><p class="eyebrow">GỬI ĐIỀU TỬ TẾ</p><h2 id="modalTitle">Viết một lời chúc <em>nha!</em></h2><p class="modal-hint">Cần mã truy cập của nhóm nam để gửi lời nhắn.</p><form id="wishForm"><label>Mã truy cập<input name="accessCode" type="password" required autocomplete="current-password" placeholder="Nhập mã của nhóm"></label><label>Người gửi<input name="author" required maxlength="60" placeholder="Tên hoặc biệt danh"></label><label>Gửi đến<select name="recipient" required></select></label><label>Lời chúc<textarea name="message" required minlength="2" maxlength="1200" rows="4" placeholder="Một điều bạn luôn muốn nói với bạn ấy..."></textarea></label><label class="file-field">Thêm ảnh, video hoặc ghi âm ngắn <input name="media" type="file" accept="image/*,audio/*,video/*"><small>Tối đa 12 MB mỗi tệp · có thể bỏ qua</small></label><button class="primary-button submit-button" type="submit">Gửi lời chúc <span>♡</span></button><p class="form-status" id="wishStatus" role="status"></p></form></div></div>
+
+  <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden><div class="modal-backdrop" data-close></div><div class="modal-panel detail-panel"><button class="modal-x" data-close aria-label="Đóng">×</button><p class="eyebrow">MỘT LỜI NHẮN DÀNH CHO</p><h2 id="detailTitle"></h2><div id="detailBody"></div><div class="detail-actions"><button id="guessButton" class="primary-button">Đoán ai viết <span>?</span></button><button id="reactButton" class="reaction-button">♡ <span>Gửi một trái tim</span></button></div><div class="guess-box" id="guessBox" hidden><label>Bạn đoán ai nè?<input id="guessInput" maxlength="60" placeholder="Tên người viết"></label><button id="revealButton" class="text-button">Bật mí người viết →</button><p id="guessResult" role="status"></p></div><div class="comments"><h3>Để lại một lời thương</h3><form id="commentForm"><input name="name" required maxlength="60" placeholder="Tên của bạn"><input name="text" required maxlength="240" placeholder="Viết một lời nhắn ngắn"><button aria-label="Gửi lời nhắn">→</button></form><div id="commentList"></div></div></div></div>
+
+  <div class="modal" id="groupModal" role="dialog" aria-modal="true" aria-labelledby="groupTitle" hidden><div class="modal-backdrop" data-close></div><div class="modal-panel"><button class="modal-x" data-close aria-label="Đóng">×</button><p class="eyebrow">TỪ CẢ NHÀ FWB</p><h2 id="groupTitle">Gửi những cô gái <em>của đội mình</em></h2><div class="group-message">Chúc các bạn nữ luôn tự tin, rạng rỡ và giữ mãi nguồn năng lượng làm cho Friends With Badminton trở nên đặc biệt. Cảm ơn vì những tiếng cười, sự nhiệt tình và thật nhiều khoảnh khắc đẹp. Hôm nay là ngày của các bạn — tụi mình thương các bạn nhiều! 🏸💗</div></div></div>
+
+  <div class="modal" id="manageModal" role="dialog" aria-modal="true" aria-labelledby="manageTitle" hidden><div class="modal-backdrop" data-close></div><div class="modal-panel"><button class="modal-x" data-close aria-label="Đóng">×</button><p class="eyebrow">KHU VỰC NHÓM NAM</p><h2 id="manageTitle">Quản lý thành viên <em>và album</em></h2><p class="modal-hint">Mã truy cập chung cho phép gửi lời chúc, ảnh và kỷ niệm. Nội dung được lưu chung để cả đội xem trên mọi thiết bị.</p><form id="memberForm"><label>Mã truy cập<input name="accessCode" type="password" required placeholder="Mã của nhóm"></label><label>Tên thành viên<input name="name" required maxlength="60" placeholder="Tên hiển thị"></label><label>Nhóm<input name="team" maxlength="50" placeholder="Ví dụ: Event"></label><label>Ảnh chân dung <input name="photo" type="file" accept="image/*"><small>Tối đa 12 MB</small></label><button class="primary-button submit-button">Thêm thành viên <span>＋</span></button></form><div id="memberList" class="member-list"></div><hr><form id="memoryForm"><p class="eyebrow">THÊM KỶ NIỆM CHO ALBUM</p><label>Mã truy cập<input name="accessCode" type="password" required placeholder="Mã của nhóm"></label><label>Mô tả ngắn<input name="caption" required maxlength="120" placeholder="Một ngày thật vui cùng nhau..."></label><label>Ảnh, video hoặc ghi âm<input name="media" type="file" accept="image/*,audio/*,video/*" required></label><button class="primary-button submit-button">Đăng kỷ niệm <span>＋</span></button></form><p class="form-status" id="manageStatus" role="status"></p></div></div>
+
+  <audio id="audio" autoplay loop preload="auto" src="music/song.mp3"></audio>
+  <script src="app.js"></script>
+</body>
+</html>

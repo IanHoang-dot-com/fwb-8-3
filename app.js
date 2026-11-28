@@ -1,0 +1,99 @@
+(() => {
+  const CONFIG = window.FWB_CONFIG || {};
+  const publicKey = CONFIG.supabasePublishableKey || CONFIG.supabaseAnonKey;
+  const hasRemote = Boolean(CONFIG.supabaseUrl && publicKey && window.supabase);
+  const db = hasRemote ? window.supabase.createClient(CONFIG.supabaseUrl, publicKey) : null;
+  const apiHeaders = () => publicKey ? { apikey: publicKey } : {};
+  const KEYS = { members:'fwb-members-v1', wishes:'fwb-wishes-v1', comments:'fwb-comments-v1', reactions:'fwb-reactions-v1', memories:'fwb-memories-v1' };
+  const starterMembers = [
+    {id:'khanh-linh',name:'Khánh Linh',team:'Event',role:'Head Event',photo:'images/khanh-linh.jpg'},
+    {id:'anh-thu',name:'Anh Thư',team:'Media',role:'Head Media',photo:''}
+  ];
+  const starterWishes = [
+    {id:'w1',member_id:'khanh-linh',author:'Một người luôn cổ vũ bạn',message:'Chúc chị Linh 8/3 thật vui, luôn xinh đẹp và dẫn dắt Team Event tỏa sáng nha! Cảm ơn chị vì lúc nào cũng tiếp thêm năng lượng cho tụi em 💖',team:'Event',created_at:'2026-03-08T08:00:00Z'},
+    {id:'w2',member_id:'anh-thu',author:'Bạn cùng đội bí mật',message:'Chúc Thư có một ngày 8/3 thật rực rỡ. Mong mọi điều bạn làm đều được đón nhận bằng thật nhiều yêu thương, giống như cách bạn luôn chăm chút cho team mình vậy ✨',team:'Media',created_at:'2026-03-08T08:30:00Z'}
+  ];
+  const read = key => { try { return JSON.parse(localStorage.getItem(KEYS[key]) || 'null'); } catch { return null; } };
+  const write = (key, value) => localStorage.setItem(KEYS[key], JSON.stringify(value));
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const id = () => crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const fileData = file => new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=reject; reader.readAsDataURL(file); });
+  const initial = name => escapeHtml((name || '?').trim().split(/\s+/).pop().slice(0,1).toUpperCase());
+  const local = {
+    members: read('members') || starterMembers,
+    wishes: read('wishes') || starterWishes,
+    comments: read('comments') || [], reactions: read('reactions') || {}, memories: read('memories') || []
+  };
+  let members=local.members, wishes=local.wishes, comments=local.comments, reactions=local.reactions, memories=local.memories;
+  let activeTeam='Tất cả', activeWish=null, recipientSlug=new URLSearchParams(location.search).get('to');
+  const $ = selector => document.querySelector(selector);
+
+  async function refreshRemote(){
+    if(!db) return;
+    const [m,w,c,r,mem]=await Promise.all([
+      db.from('members').select('*').order('name'), db.from('wishes').select('*').order('created_at',{ascending:false}),
+      db.from('comments').select('*').order('created_at'), db.from('reactions').select('*'), db.from('memories').select('*').order('created_at',{ascending:false})
+    ]);
+    if(m.error) console.warn('FWB members:',m.error.message); else if(m.data?.length) members=m.data;
+    if(w.error) console.warn('FWB wishes:',w.error.message); else if(w.data) wishes=w.data;
+    if(c.error) console.warn('FWB comments:',c.error.message); else if(c.data) comments=c.data;
+    if(r.error) console.warn('FWB reactions:',r.error.message); else if(r.data) reactions=Object.fromEntries(r.data.map(x=>[x.wish_id,x.count]));
+    if(mem.error) console.warn('FWB memories:',mem.error.message); else if(mem.data) memories=mem.data;
+    render();
+  }
+  const memberFor = wish => members.find(m=>m.id===wish.member_id) || {name:'Cả đội',team:wish.team||'FWB',photo:''};
+  function render(){
+    $('#wishCount').textContent=wishes.length;
+    const teams=['Tất cả',...new Set(members.map(m=>m.team).filter(Boolean))];
+    $('#teamFilter').innerHTML=teams.map(t=>`<button class="filter-chip" aria-pressed="${t===activeTeam}" data-team="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('');
+    const filtered=wishes.filter(w=>activeTeam==='Tất cả'||(memberFor(w).team||w.team)===activeTeam);
+    $('#wishGrid').innerHTML=filtered.length?filtered.map(w=>{const m=memberFor(w);const mine=recipientSlug===m.id;return `<article class="wish-card" data-wish="${escapeHtml(w.id)}"><div class="wish-top"><div class="avatar">${m.photo?`<img src="${escapeHtml(m.photo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:initial(m.name)}</div><div><strong>${escapeHtml(m.name)}${mine?' · lời nhắn dành cho bạn':''}</strong><small>${escapeHtml(m.team||'Friends With Badminton')} · người gửi bí mật</small></div></div><p class="wish-text">${escapeHtml(w.message)}</p><div class="card-actions"><button data-detail="${escapeHtml(w.id)}">Đọc đầy đủ · Đoán ai viết</button><button class="heart-react" data-react="${escapeHtml(w.id)}" aria-label="Gửi trái tim">♡ ${reactions[w.id]||0}</button></div></article>`}).join(''):'<div class="wish-empty">Chưa có lời chúc trong mục này — hãy là người gửi đầu tiên nhé ♡</div>';
+    const personal=members.find(m=>m.id===recipientSlug);
+    if(personal){$('#recipientBanner').hidden=false;$('#recipientName').textContent=personal.name;$('#heroTitle').innerHTML=`${escapeHtml(personal.name)},<br><em>hôm nay là của bạn</em>`;$('#heroLead').textContent='Móc khóa nhỏ này mở ra một góc thương mến mà cả đội đã dành riêng cho bạn.';const heroImg=$('#heroPhoto'),placeholder=$('#heroPlaceholder');heroImg.hidden=!personal.photo;placeholder.hidden=Boolean(personal.photo);if(personal.photo){heroImg.src=personal.photo;heroImg.alt=`${personal.name}, thành viên Friends With Badminton`;}else placeholder.textContent=initial(personal.name);document.title=`Dành cho ${personal.name} • 8/3 FWB`;}
+    $('#wishForm [name=recipient]').innerHTML=members.map(m=>`<option value="${escapeHtml(m.id)}" ${m.id===recipientSlug?'selected':''}>${escapeHtml(m.name)} · ${escapeHtml(m.team||'FWB')}</option>`).join('');
+    $('#memoryGrid').innerHTML=memories.length?memories.map(mem=>`<article class="memory-tile">${mediaMarkup(mem.media_url||mem.media,mem.media_type||'') }<p>${escapeHtml(mem.caption)}</p></article>`).join(''):'<div class="memory-empty">Album đang chờ những tấm ảnh, video và lời nhắn đầu tiên ♡</div>';
+    $('#memberList').innerHTML=members.map(m=>`<div class="member-row"><span>${escapeHtml(m.name)} · ${escapeHtml(m.team||'FWB')}</span><button data-copy="${escapeHtml(m.id)}">Sao chép link NFC</button></div>`).join('');
+  }
+  function mediaMarkup(url,type){if(!url)return '';const ext=type.split('/')[0];if(ext==='video'||/\.mp4($|\?)/i.test(url))return `<video controls playsinline src="${escapeHtml(url)}"></video>`;if(ext==='audio'||/\.(mp3|m4a|wav|ogg)($|\?)/i.test(url))return `<audio controls src="${escapeHtml(url)}"></audio>`;return `<img loading="lazy" src="${escapeHtml(url)}" alt="Kỷ niệm Friends With Badminton">`;}
+  function openModal(selector){$(selector).hidden=false;document.body.style.overflow='hidden';const focus=$(selector+' input, '+selector+' textarea, '+selector+' select, '+selector+' button');focus?.focus();}
+  function closeModal(modal){modal.hidden=true;document.body.style.overflow='';}
+  document.addEventListener('click',e=>{const close=e.target.closest('[data-close]');if(close)closeModal(close.closest('.modal'));});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal:not([hidden])').forEach(closeModal);});
+  $('#writeOpen').onclick=()=>openModal('#wishModal');$('#manageOpen').onclick=()=>openModal('#manageModal');$('#groupWishOpen').onclick=()=>openModal('#groupModal');$('#addMemoryOpen').onclick=()=>openModal('#manageModal');$('#bannerClose').onclick=()=>$('#recipientBanner').hidden=true;
+  $('#teamFilter').addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(b){activeTeam=b.dataset.team;render();}});
+  $('#memberList').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const link=new URL(CONFIG.publicBaseUrl||location.href);link.search='';link.hash='';link.searchParams.set('to',b.dataset.copy);try{await navigator.clipboard.writeText(link.href);b.textContent='Đã sao chép ♡';}catch{window.prompt('Sao chép đường dẫn NFC này:',link.href);}});
+  $('#wishGrid').addEventListener('click',e=>{const detail=e.target.closest('[data-detail]'),react=e.target.closest('[data-react]');if(detail){activeWish=wishes.find(w=>w.id===detail.dataset.detail);showWish(activeWish);}if(react)sendAction('reaction',{wishId:react.dataset.react},react);});
+  function showWish(w){if(!w)return;activeWish=w;const m=memberFor(w);$('#detailTitle').textContent=m.name;$('#detailBody').innerHTML=`<div class="detail-body">${escapeHtml(w.message)}</div>${w.media_url||w.media?mediaMarkup(w.media_url||w.media,w.media_type||''):''}<p class="modal-hint">Người gửi đang được giấu đi — thử đoán trước khi bật mí nha.</p>`;$('#guessResult').textContent='';$('#guessBox').hidden=true;$('#detailModal').dataset.wishId=w.id;renderComments();openModal('#detailModal');}
+  $('#guessButton').onclick=()=>{$('#guessBox').hidden=false;$('#guessInput').focus();};
+  $('#revealButton').onclick=()=>{$('#guessResult').textContent=`Lời chúc này đến từ: ${activeWish?.author||'một người bạn bí mật'} ♡`;};
+  $('#reactButton').onclick=()=>activeWish&&sendAction('reaction',{wishId:activeWish.id},$('#reactButton'));
+  function renderComments(){const items=comments.filter(c=>c.wish_id===activeWish?.id);$('#commentList').innerHTML=items.map(c=>`<div class="comment-line"><strong>${escapeHtml(c.author||c.name)}:</strong> ${escapeHtml(c.message||c.text)}</div>`).join('');}
+  $('#commentForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,f=new FormData(form);const payload={wishId:activeWish.id,author:f.get('name'),message:f.get('text')};const result=await sendAction('comment',payload);if(result){form.reset();renderComments();}});
+  async function sendAction(action,payload,button){
+    if(CONFIG.actionEndpoint){try{const r=await fetch(CONFIG.actionEndpoint,{method:'POST',headers:{...apiHeaders(),'Content-Type':'application/json'},body:JSON.stringify({action,...payload})});if(!r.ok)throw new Error(await r.text());const data=await r.json();if(action==='reaction'){reactions[payload.wishId]=data.count??((reactions[payload.wishId]||0)+1);if(button)button.innerHTML=`♡ <span>${reactions[payload.wishId]}</span>`;}else if(action==='comment'){comments.push(data.comment);write('comments',comments);}return true;}catch(err){alert('Chưa gửi được. Hãy thử lại khi kết nối ổn định.');return false;}}
+    if(action==='reaction'){reactions[payload.wishId]=(reactions[payload.wishId]||0)+1;write('reactions',reactions);render();return true;}
+    if(action==='comment'){comments.push({id:id(),wish_id:payload.wishId,author:payload.author,message:payload.message,created_at:new Date().toISOString()});write('comments',comments);return true;}return false;
+  }
+  function validCode(code){return CONFIG.demoAccessCode&&code===CONFIG.demoAccessCode;}
+  const MAX_FILE=12*1024*1024;
+  $('#wishForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,fd=new FormData(form),status=$('#wishStatus'),file=fd.get('media');status.textContent='Đang gửi…';const code=fd.get('accessCode');if(!CONFIG.submitEndpoint&&!validCode(code)){status.textContent='Mã truy cập chưa đúng.';return;}if(file.size>MAX_FILE){status.textContent='Tệp lớn hơn 12 MB, vui lòng chọn tệp khác.';return;}
+    const person=members.find(m=>m.id===fd.get('recipient'));if(!person){status.textContent='Chọn người nhận trong danh sách.';return;}
+    try{let media='';if(file.size&&!CONFIG.submitEndpoint)media=await fileData(file);const payload={accessCode:code,memberId:person.id,author:fd.get('author'),message:fd.get('message'),team:person.team,media:CONFIG.submitEndpoint?file:null};
+      if(CONFIG.submitEndpoint){const upload=new FormData();Object.entries(payload).forEach(([k,v])=>{if(v!==null)upload.append(k,v);});if(file.size)upload.append('media',file);const response=await fetch(CONFIG.submitEndpoint,{method:'POST',headers:apiHeaders(),body:upload});const data=await response.json();if(!response.ok)throw new Error(data.error||'Không gửi được.');wishes.unshift(data.wish);}
+      else {wishes.unshift({id:id(),member_id:person.id,author:payload.author,message:payload.message,team:person.team,media,media_type:file.type,created_at:new Date().toISOString()});write('wishes',wishes);}
+      render();form.reset();status.textContent='Lời chúc đã được gửi — cùng xem nhé! ♡';setTimeout(()=>closeModal($('#wishModal')),1300);
+    }catch(err){status.textContent=err.message||'Có lỗi khi gửi lời chúc.';}
+  });
+  $('#memberForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,f=new FormData(form),status=$('#manageStatus'),file=f.get('photo');if(!CONFIG.submitEndpoint&&!validCode(f.get('accessCode'))){status.textContent='Mã truy cập chưa đúng.';return;}if(file.size>MAX_FILE){status.textContent='Ảnh lớn hơn 12 MB.';return;}try{let photo=file.size?await fileData(file):'';let member={id:id(),name:String(f.get('name')).trim(),team:String(f.get('team')).trim()||'Friends With Badminton',photo};if(CONFIG.submitEndpoint){const up=new FormData();up.append('action','member');up.append('accessCode',f.get('accessCode'));up.append('name',member.name);up.append('team',member.team);if(file.size)up.append('media',file);const r=await fetch(CONFIG.submitEndpoint,{method:'POST',headers:apiHeaders(),body:up});const data=await r.json();if(!r.ok)throw new Error(data.error||'Không thêm được thành viên.');member=data.member;}members.push(member);if(!CONFIG.submitEndpoint)write('members',members);form.reset();status.textContent='Đã thêm thành viên. Mã NFC thử: ?to='+member.id;render();}catch(err){status.textContent=err.message||'Có lỗi khi thêm thành viên.';}});
+  $('#memoryForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,f=new FormData(form),file=f.get('media'),status=$('#manageStatus');if(!CONFIG.submitEndpoint&&!validCode(f.get('accessCode'))){status.textContent='Mã truy cập chưa đúng.';return;}if(file.size>MAX_FILE){status.textContent='Tệp lớn hơn 12 MB.';return;}try{const media=CONFIG.submitEndpoint?'':await fileData(file);let memory={id:id(),caption:String(f.get('caption')).trim(),media,media_type:file.type,created_at:new Date().toISOString()};if(CONFIG.submitEndpoint){const up=new FormData();up.append('accessCode',f.get('accessCode'));up.append('action','memory');up.append('caption',memory.caption);up.append('media',file);const r=await fetch(CONFIG.submitEndpoint,{method:'POST',headers:apiHeaders(),body:up});const data=await r.json();if(!r.ok)throw new Error(data.error||'Không đăng được kỷ niệm.');memory=data.memory;}else{memories.unshift(memory);write('memories',memories);}render();form.reset();status.textContent='Kỷ niệm đã vào album ♡';}catch(err){status.textContent=err.message||'Có lỗi khi đăng kỷ niệm.';}});
+  const audio=$('#audio'), musicButton=$('#musicToggle');
+  const syncMusicButton=()=>{const playing=!audio.paused;musicButton.textContent=playing?'Ⅱ':'▶';musicButton.classList.toggle('music-playing',playing);musicButton.setAttribute('aria-label',playing?'Tạm dừng nhạc':'Phát nhạc');};
+  audio.addEventListener('play',syncMusicButton);audio.addEventListener('pause',syncMusicButton);audio.addEventListener('ended',syncMusicButton);
+  const startMusic=()=>audio.play().then(syncMusicButton).catch(()=>{musicButton.title='Trình duyệt chặn tự phát nhạc; chạm vào trang để thử phát.';});
+  startMusic();
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#musicToggle')&&audio.paused)startMusic();},{once:true});
+  document.addEventListener('keydown',e=>{if(!e.target.closest('#musicToggle')&&audio.paused)startMusic();},{once:true});
+  musicButton.onclick=()=>{if(audio.paused)startMusic();else audio.pause();};
+  for(let i=0;i<13;i++){const h=document.createElement('span');h.className='heart';h.textContent=['♡','✿','♥'][i%3];h.style.left=Math.random()*100+'vw';h.style.fontSize=(14+Math.random()*19)+'px';h.style.animationDuration=(11+Math.random()*10)+'s';h.style.animationDelay=(-Math.random()*15)+'s';$('#hearts').append(h);}
+  render();refreshRemote();
+})();
