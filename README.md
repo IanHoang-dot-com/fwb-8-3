@@ -4,6 +4,8 @@ Trang một trang có link NFC riêng cho từng thành viên. Người xem đ�
 
 Khách truy cập có thể gửi comment kèm tối đa 5 ảnh/video cùng lúc; mỗi tệp tối đa 24 MB. Tệp được lưu trong kho Supabase chung.
 
+Trang chủ có danh bạ thành viên dẫn đến từng trang NFC. Trang của mỗi thành viên chỉ hiển thị lời chúc gửi cho người đó; sau khi gửi, người viết nhận xác nhận tên người nhận cùng đường dẫn để kiểm tra lời chúc đã đến đúng trang.
+
 ## Bật upload ảnh/video trong comment
 
 Sau khi cập nhật website, áp dụng `supabase/migrations/202611280001_comment_media.sql` trong **Supabase Dashboard → SQL Editor → New query → Run**. Sau đó deploy lại Edge Function `community-action` bằng nội dung trong `supabase/functions/community-action/index.ts`. Tính năng chỉ dùng được sau khi migration và function mới đã được áp dụng; bucket `fwb-media` giới hạn mỗi tệp 24 MB.
