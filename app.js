@@ -28,6 +28,20 @@
   let activeTeam='Tất cả', activeWish=null, recipientSlug=new URLSearchParams(location.search).get('to');
   const $ = selector => document.querySelector(selector);
   const memberUrl = memberId => {const base=location.protocol==='file:'?(CONFIG.publicBaseUrl||location.href):location.href,url=new URL(base);url.search='';url.hash='';url.searchParams.set('to',memberId);url.hash='wishes';return url.href;};
+  const openRecipient = memberId => {
+    const url=new URL(memberUrl(memberId));
+    history.pushState({},'',url);
+    recipientSlug=memberId;
+    activeTeam='Tất cả';
+    render();
+    $('#wishes').scrollIntoView({behavior:'smooth'});
+  };
+  const openHome = (section='top') => {
+    const url=new URL(location.href);url.searchParams.delete('to');url.hash=section;
+    history.pushState({},'',url);
+    recipientSlug=null;activeTeam='Tất cả';render();
+    if(section==='top')window.scrollTo({top:0,behavior:'smooth'});else $('#'+section).scrollIntoView({behavior:'smooth'});
+  };
 
   async function refreshRemote(){
     if(!db) return;
@@ -45,23 +59,48 @@
   const memberFor = wish => members.find(m=>m.id===wish.member_id) || {name:'Cả đội',team:wish.team||'FWB',photo:''};
   function render(){
     const recipient=members.find(m=>m.id===recipientSlug);
-    const visibleWishes=recipient?wishes.filter(w=>w.member_id===recipient.id):wishes;
+    const personalPage=Boolean(recipientSlug);
+    const visibleWishes=personalPage?wishes.filter(w=>w.member_id===recipientSlug):wishes;
     $('#wishCount').textContent=visibleWishes.length;
     const teams=['Tất cả',...new Set(members.map(m=>m.team).filter(Boolean))];
     $('#teamFilter').innerHTML=teams.map(t=>`<button class="filter-chip" aria-pressed="${t===activeTeam}" data-team="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('');
     const filtered=visibleWishes.filter(w=>activeTeam==='Tất cả'||(memberFor(w).team||w.team)===activeTeam);
     $('#wishGrid').innerHTML=filtered.length?filtered.map(w=>{const m=memberFor(w);const mine=recipientSlug===m.id;return `<article class="wish-card" data-wish="${escapeHtml(w.id)}"><div class="wish-top"><div class="avatar">${m.photo?`<img src="${escapeHtml(m.photo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:initial(m.name)}</div><div><strong>${escapeHtml(m.name)}${mine?' · lời nhắn dành cho bạn':''}</strong><small>${escapeHtml(m.team||'Friends With Badminton')} · người gửi bí mật</small></div></div><p class="wish-text">${escapeHtml(w.message)}</p><div class="card-actions"><button data-detail="${escapeHtml(w.id)}">Đọc đầy đủ · Đoán ai viết</button><button class="heart-react" data-react="${escapeHtml(w.id)}" aria-label="Gửi trái tim">♡ ${reactions[w.id]||0}</button></div></article>`}).join(''):'<div class="wish-empty">Chưa có lời chúc trong mục này — hãy là người gửi đầu tiên nhé ♡</div>';
     const personal=recipient;
-    $('#recipientBanner').hidden=!personal;
-    $('#homeDirectoryLink').hidden=!personal;
-    if(personal){$('#recipientName').textContent=personal.name;$('#recipientHint').textContent=visibleWishes.length?`${visibleWishes.length} lời chúc đã được gửi đúng tới ${personal.name}.`:`Lời chúc gửi đúng tới ${personal.name} sẽ hiện ở bên dưới.`;$('#heroTitle').innerHTML=`${escapeHtml(personal.name)},<br><em>hôm nay là của bạn</em>`;$('#heroLead').textContent='Móc khóa nhỏ này mở ra một góc thương mến mà cả đội đã dành riêng cho bạn.';const heroImg=$('#heroPhoto'),placeholder=$('#heroPlaceholder');heroImg.hidden=!personal.photo;placeholder.hidden=Boolean(personal.photo);if(personal.photo){heroImg.src=personal.photo;heroImg.alt=`${personal.name}, thành viên Friends With Badminton`;}else placeholder.textContent=initial(personal.name);document.title=`Dành cho ${personal.name} • 8/3 FWB`;}else{const heroImg=$('#heroPhoto'),placeholder=$('#heroPlaceholder');heroImg.hidden=true;heroImg.alt='';placeholder.hidden=false;placeholder.textContent='FWB';document.title='8/3 • Friends With Badminton';}
-    $('#wishForm [name=recipient]').innerHTML=members.map(m=>`<option value="${escapeHtml(m.id)}" ${m.id===recipientSlug?'selected':''}>${escapeHtml(m.name)} · ${escapeHtml(m.team||'FWB')}</option>`).join('');
-    $('#peopleGallery').hidden=!members.length;
+    $('#recipientBanner').hidden=!personalPage;
+    $('#homeDirectoryLink').hidden=true;
+    $('#peopleGallery').hidden=personalPage||!members.length;
+    $('#teamFilter').hidden=personalPage;
+    $('#manageOpen').hidden=personalPage;
+    $('#addMemoryOpen').hidden=personalPage;
+    $('#writeOpen').hidden=personalPage;
+    document.querySelector('.recipient-home-link').hidden=personalPage;
+    document.querySelector('.hero-actions a[href="#peopleGallery"]').hidden=personalPage;
+    if(personalPage){
+      const shownName=personal?.name||'bạn';
+      $('#recipientName').textContent=personal?.name||'Đang mở lời chúc dành riêng…';
+      $('#recipientHint').textContent=personal?`${visibleWishes.length} lời chúc đã được gửi đúng tới ${personal.name}.`:'Các lời chúc riêng đang được tải.';
+      $('#heroTitle').innerHTML=`${escapeHtml(shownName)},<br><em>hôm nay là của bạn</em>`;
+      $('#heroLead').textContent='Móc khóa nhỏ này mở ra một góc thương mến mà cả đội đã dành riêng cho bạn.';
+      const heroImg=$('#heroPhoto'),placeholder=$('#heroPlaceholder');heroImg.hidden=!personal?.photo;placeholder.hidden=Boolean(personal?.photo);
+      if(personal?.photo){heroImg.src=personal.photo;heroImg.alt=`${personal.name}, thành viên Friends With Badminton`;}else placeholder.textContent=personal?initial(personal.name):'♡';
+      document.title=`Dành cho ${shownName} • 8/3 FWB`;
+    }else{const heroImg=$('#heroPhoto'),placeholder=$('#heroPlaceholder');heroImg.hidden=true;heroImg.alt='';placeholder.hidden=false;placeholder.textContent='FWB';document.title='8/3 • Friends With Badminton';}
+    $('#wishForm [name=recipient]').innerHTML=(personalPage?(personal?[personal]:[]):members).map(m=>`<option value="${escapeHtml(m.id)}" ${m.id===recipientSlug?'selected':''}>${escapeHtml(m.name)} · ${escapeHtml(m.team||'FWB')}</option>`).join('');
     $('#memberGallery').innerHTML=members.map((m,i)=>`<a class="member-portrait member-link" href="${escapeHtml(memberUrl(m.id))}" ${m.id===recipientSlug?'aria-current="page"':''} aria-label="Mở trang lời chúc dành cho ${escapeHtml(m.name)}"><div class="member-photo-frame">${m.photo?`<img src="${escapeHtml(m.photo)}" alt="Ảnh cá nhân của ${escapeHtml(m.name)}" loading="lazy" decoding="async">`:`<span class="member-initial">${initial(m.name)}</span>`}</div><span class="member-caption"><strong>${escapeHtml(m.name)}</strong><span>${escapeHtml(m.team||'Friends With Badminton')}</span><small>${m.id===recipientSlug?'Đang xem trang này':'Mở trang lời chúc →'}</small></span></a>`).join('');
     if(CONFIG.teamPhoto)$('#teamPhoto').src=CONFIG.teamPhoto;
     $('#memoryGrid').innerHTML=memories.length?memories.map(mem=>`<article class="memory-tile">${mediaMarkup(mem.media_url||mem.media,mem.media_type||'') }<p>${escapeHtml(mem.caption)}</p></article>`).join(''):'<div class="memory-empty">Album đang chờ những tấm ảnh, video và lời nhắn đầu tiên ♡</div>';
     $('#memberList').innerHTML=members.map(m=>`<div class="member-row"><span>${escapeHtml(m.name)} · ${escapeHtml(m.team||'FWB')}</span><button data-copy="${escapeHtml(m.id)}">Sao chép link NFC</button></div>`).join('');
   }
+  document.addEventListener('click',e=>{
+    const memberLink=e.target.closest('a.member-link');
+    if(memberLink){const memberId=new URL(memberLink.href).searchParams.get('to');if(memberId){e.preventDefault();openRecipient(memberId);}return;}
+    const confirmation=e.target.closest('a.wish-confirm-link');
+    if(confirmation){const memberId=new URL(confirmation.href).searchParams.get('to');if(memberId){e.preventDefault();openRecipient(memberId);}return;}
+    const homeLink=e.target.closest('a.brand, #homeDirectoryLink, .recipient-home-link');
+    if(homeLink){e.preventDefault();if(recipientSlug&&homeLink.matches('a.brand'))window.scrollTo({top:0,behavior:'smooth'});else openHome(homeLink.id==='homeDirectoryLink'?'peopleGallery':'top');}
+  });
+  window.addEventListener('popstate',()=>{recipientSlug=new URLSearchParams(location.search).get('to');activeTeam='Tất cả';render();if(location.hash==='#wishes')$('#wishes').scrollIntoView();else if(location.hash==='#top')window.scrollTo(0,0);});
   function mediaMarkup(url,type){if(!url)return '';const ext=type.split('/')[0];if(ext==='video'||/\.mp4($|\?)/i.test(url))return `<video controls playsinline src="${escapeHtml(url)}"></video>`;if(ext==='audio'||/\.(mp3|m4a|wav|ogg)($|\?)/i.test(url))return `<audio controls src="${escapeHtml(url)}"></audio>`;return `<img loading="lazy" src="${escapeHtml(url)}" alt="Kỷ niệm Friends With Badminton">`;}
   function openModal(selector){$(selector).hidden=false;document.body.style.overflow='hidden';const focus=$(selector+' input, '+selector+' textarea, '+selector+' select, '+selector+' button');focus?.focus();}
   function closeModal(modal){modal.hidden=true;document.body.style.overflow='';}
