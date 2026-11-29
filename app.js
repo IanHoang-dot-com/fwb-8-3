@@ -5,6 +5,7 @@
   const db = hasRemote ? window.supabase.createClient(CONFIG.supabaseUrl, publicKey) : null;
   const apiHeaders = () => publicKey ? { apikey: publicKey } : {};
   const KEYS = { members:'fwb-members-v1', wishes:'fwb-wishes-v1', comments:'fwb-comments-v1', reactions:'fwb-reactions-v1', memories:'fwb-memories-v1' };
+  const ACCESS_SESSION_KEY='fwb-access-code-session';
   const starterMembers = [
     {id:'khanh-linh',name:'Khánh Linh',team:'Event',role:'Head Event',photo:'images/khanh-linh.jpg'},
     {id:'anh-thu',name:'Anh Thư',team:'Media',role:'Head Media',photo:''}
@@ -27,6 +28,9 @@
   let members=local.members, wishes=local.wishes, comments=local.comments, reactions=local.reactions, memories=local.memories;
   let activeTeam='Tất cả', activeWish=null, recipientSlug=new URLSearchParams(location.search).get('to');
   const $ = selector => document.querySelector(selector);
+  const rememberedAccessCode=()=>{try{return sessionStorage.getItem(ACCESS_SESSION_KEY)||'';}catch{return '';}};
+  const rememberAccessCode=code=>{try{sessionStorage.setItem(ACCESS_SESSION_KEY,code);}catch{}};
+  const forgetAccessCode=()=>{try{sessionStorage.removeItem(ACCESS_SESSION_KEY);}catch{}};
   const memberUrl = memberId => {const base=location.protocol==='file:'?(CONFIG.publicBaseUrl||location.href):location.href,url=new URL(base);url.search='';url.hash='';url.searchParams.set('to',memberId);url.hash='wishes';return url.href;};
   const openRecipient = memberId => {
     const url=new URL(memberUrl(memberId));
@@ -126,13 +130,14 @@
   }
   function validCode(code){return CONFIG.demoAccessCode&&code===CONFIG.demoAccessCode;}
   const MAX_FILE=12*1024*1024;
+  $('#wishForm [name=accessCode]').value=rememberedAccessCode();
   $('#wishForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,fd=new FormData(form),status=$('#wishStatus'),file=fd.get('media');status.textContent='Đang gửi…';const code=fd.get('accessCode');if(!CONFIG.submitEndpoint&&!validCode(code)){status.textContent='Mã truy cập chưa đúng.';return;}if(file.size>MAX_FILE){status.textContent='Tệp lớn hơn 24 MB, vui lòng chọn tệp khác.';return;}
     const person=members.find(m=>m.id===fd.get('recipient'));if(!person){status.textContent='Chọn người nhận trong danh sách.';return;}
     try{let media='';if(file.size&&!CONFIG.submitEndpoint)media=await fileData(file);const payload={accessCode:code,memberId:person.id,author:fd.get('author'),message:fd.get('message'),team:person.team,media:CONFIG.submitEndpoint?file:null};
       let sentWish;
-      if(CONFIG.submitEndpoint){const upload=new FormData();Object.entries(payload).forEach(([k,v])=>{if(v!==null)upload.append(k,v);});if(file.size)upload.append('media',file);const response=await fetch(CONFIG.submitEndpoint,{method:'POST',headers:apiHeaders(),body:upload});const data=await response.json();if(!response.ok)throw new Error(data.error||'Không gửi được.');sentWish=data.wish;if(sentWish.member_id!==person.id)throw new Error('Hệ thống chưa xác nhận đúng người nhận. Hãy liên hệ nhóm quản lý trước khi gửi lại.');wishes.unshift(sentWish);}
+      if(CONFIG.submitEndpoint){const upload=new FormData();Object.entries(payload).forEach(([k,v])=>{if(v!==null)upload.append(k,v);});if(file.size)upload.append('media',file);const response=await fetch(CONFIG.submitEndpoint,{method:'POST',headers:apiHeaders(),body:upload});const data=await response.json();if(!response.ok){if(response.status===401){forgetAccessCode();form.elements.accessCode.value='';}throw new Error(data.error||'Không gửi được.');}sentWish=data.wish;if(sentWish.member_id!==person.id)throw new Error('Hệ thống chưa xác nhận đúng người nhận. Hãy liên hệ nhóm quản lý trước khi gửi lại.');wishes.unshift(sentWish);}
       else {sentWish={id:id(),member_id:person.id,author:payload.author,message:payload.message,team:person.team,media,media_type:file.type,created_at:new Date().toISOString()};wishes.unshift(sentWish);write('wishes',wishes);}
-      render();form.reset();status.innerHTML=`Đã gửi lời chúc tới <strong>${escapeHtml(person.name)}</strong>. <a class="wish-confirm-link" href="${escapeHtml(memberUrl(person.id))}">Mở trang của ${escapeHtml(person.name)} để xác nhận →</a>`;
+      rememberAccessCode(code);render();form.reset();form.elements.accessCode.value=rememberedAccessCode();status.innerHTML=`Đã gửi lời chúc tới <strong>${escapeHtml(person.name)}</strong>. <a class="wish-confirm-link" href="${escapeHtml(memberUrl(person.id))}">Mở trang của ${escapeHtml(person.name)} để xác nhận →</a>`;
     }catch(err){status.textContent=err.message||'Có lỗi khi gửi lời chúc.';}
   });
   $('#memberForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,f=new FormData(form),status=$('#manageStatus'),file=f.get('photo');if(!CONFIG.submitEndpoint&&!validCode(f.get('accessCode'))){status.textContent='Mã truy cập chưa đúng.';return;}if(file.size>MAX_FILE){status.textContent='Ảnh lớn hơn 24 MB.';return;}try{let photo=file.size?await fileData(file):'';let member={id:id(),name:String(f.get('name')).trim(),team:String(f.get('team')).trim()||'Friends With Badminton',photo};if(CONFIG.submitEndpoint){const up=new FormData();up.append('action','member');up.append('accessCode',f.get('accessCode'));up.append('name',member.name);up.append('team',member.team);if(file.size)up.append('media',file);const r=await fetch(CONFIG.submitEndpoint,{method:'POST',headers:apiHeaders(),body:up});const data=await r.json();if(!r.ok)throw new Error(data.error||'Không thêm được thành viên.');member=data.member;}members.push(member);if(!CONFIG.submitEndpoint)write('members',members);form.reset();status.textContent='Đã thêm thành viên. Mã NFC thử: ?to='+member.id;render();}catch(err){status.textContent=err.message||'Có lỗi khi thêm thành viên.';}});
