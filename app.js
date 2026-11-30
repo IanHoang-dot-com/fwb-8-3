@@ -7,13 +7,16 @@
   const KEYS = { members:'fwb-members-v1', wishes:'fwb-wishes-v1', comments:'fwb-comments-v1', reactions:'fwb-reactions-v1', memories:'fwb-memories-v1' };
   const ACCESS_SESSION_KEY='fwb-access-code-session';
   const starterMembers = [
-    {id:'khanh-linh',name:'Khánh Linh',team:'Event',role:'Head Event',photo:'images/khanh-linh.jpg'},
-    {id:'anh-thu',name:'Anh Thư',team:'Media',role:'Head Media',photo:''}
+    {id:'khanh-linh',name:'Khánh Linh',team:'Event',role:'Head Event',photo:'images/members/khanh-linh-event.png'},
+    {id:'anh-thu',name:'Anh Thư',team:'Media',role:'Head Media',photo:'images/members/anh-thu-media.png'},
+    {id:'ai-quynh',name:'Ái Quỳnh',team:'Event',photo:'images/members/ai-quynh-event.png'},
+    {id:'bao-ngoc',name:'Bảo Ngọc',team:'Event',photo:'images/members/bao-ngoc-event.png'}
   ];
   const starterWishes = [
     {id:'w1',member_id:'khanh-linh',author:'Một người luôn cổ vũ bạn',message:'Chúc chị Linh 8/3 thật vui, luôn xinh đẹp và dẫn dắt Team Event tỏa sáng nha! Cảm ơn chị vì lúc nào cũng tiếp thêm năng lượng cho tụi em 💖',team:'Event',created_at:'2026-03-08T08:00:00Z'},
     {id:'w2',member_id:'anh-thu',author:'Bạn cùng đội bí mật',message:'Chúc Thư có một ngày 8/3 thật rực rỡ. Mong mọi điều bạn làm đều được đón nhận bằng thật nhiều yêu thương, giống như cách bạn luôn chăm chút cho team mình vậy ✨',team:'Media',created_at:'2026-03-08T08:30:00Z'}
   ];
+  const normalizeMemberName=name=>String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').trim();
   const read = key => { try { return JSON.parse(localStorage.getItem(KEYS[key]) || 'null'); } catch { return null; } };
   const write = (key, value) => localStorage.setItem(KEYS[key], JSON.stringify(value));
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,7 +28,7 @@
     wishes: read('wishes') || starterWishes,
     comments: read('comments') || [], reactions: read('reactions') || {}, memories: read('memories') || []
   };
-  let members=local.members, wishes=local.wishes, comments=local.comments, reactions=local.reactions, memories=local.memories;
+  let members=[...starterMembers,...local.members.filter(cached=>!starterMembers.some(starter=>normalizeMemberName(starter.name)===normalizeMemberName(cached.name)))], wishes=local.wishes, comments=local.comments, reactions=local.reactions, memories=local.memories;
   const routeParams=new URLSearchParams(location.search);
   let activeTeam='Tất cả', activeWish=null, recipientSlug=routeParams.get('to'), recipientMode=routeParams.get('view')==='recipient', returnToDirectory=routeParams.get('from')==='home';
   const $ = selector => document.querySelector(selector);
@@ -55,7 +58,12 @@
       db.from('members').select('*').order('name'), db.from('wishes').select('*').order('created_at',{ascending:false}),
       db.from('comments').select('*').order('created_at'), db.from('reactions').select('*'), db.from('memories').select('*').order('created_at',{ascending:false})
     ]);
-    if(m.error) console.warn('FWB members:',m.error.message); else if(m.data?.length) members=m.data;
+    if(m.error) console.warn('FWB members:',m.error.message); else if(m.data?.length){
+      const starterByName=new Map(starterMembers.map(member=>[normalizeMemberName(member.name),member]));
+      const remoteNames=new Set();
+      members=m.data.map(remote=>{const starter=starterByName.get(normalizeMemberName(remote.name));remoteNames.add(normalizeMemberName(remote.name));return starter?{...starter,...remote,photo:starter.photo||remote.photo}:remote;});
+      starterMembers.forEach(starter=>{if(!remoteNames.has(normalizeMemberName(starter.name)))members.push(starter);});
+    }
     if(w.error) console.warn('FWB wishes:',w.error.message); else if(w.data) wishes=w.data;
     if(c.error) console.warn('FWB comments:',c.error.message); else if(c.data) comments=c.data;
     if(r.error) console.warn('FWB reactions:',r.error.message); else if(r.data) reactions=Object.fromEntries(r.data.map(x=>[x.wish_id,x.count]));

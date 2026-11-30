@@ -28,6 +28,8 @@ Trong **Quản lý**, nhập tên, nhóm và ảnh để thêm thành viên; m�
 
 Ảnh cá nhân được dùng ở lời chào riêng, avatar lời chúc và dải ảnh “Những gương mặt thân quen”. Ảnh nhóm dùng trong khung tập thể cạnh phần nội dung. Mẫu folder ở `mau-thanh-vien/`; ảnh nhóm thật có thể đặt trong `images/anh-nhom.jpg` và cập nhật `teamPhoto` trong `site-config.js`.
 
+Danh sách ảnh chân dung hiện có: Khánh Linh (Event), Ái Quỳnh (Event), Bảo Ngọc (Event) và Anh Thư (Media), lưu trong `images/members/`. Khi có thêm thành viên, bổ sung một mục vào `starterMembers` trong `app.js` với `id`, `name`, `team` và đường dẫn `photo`; danh sách này được ghép với thành viên Supabase theo tên để giữ nguyên ID đã gắn với lời chúc.
+
 Mã nhóm là mã dùng chung: ai biết mã đều có thể gửi nội dung. Trang không xác minh giới tính hay danh tính người gửi, nên việc chỉ nam sử dụng mã được kiểm soát theo nhóm.
 
 ## Xóa comment thử
