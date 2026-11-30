@@ -23,3 +23,4 @@
 @keyframes cheerful-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media(max-width:600px){.top-actions{gap:6px}.home-directory-link{font-size:10px;padding:0 9px}.vinyl-disc{width:23px;height:23px}.vinyl-disc:after{inset:9px}.vinyl-label{inset:11px}.app-toast{font-size:12px;padding:12px}.guess-box form .primary-button{width:100%}}
 @media(prefers-reduced-motion:reduce){.music-playing .vinyl-disc,.guess-wrong #guessResult,.guess-correct .guess-reward{animation:none}}
+.member-team{margin-top:30px}.member-team:first-child{margin-top:0}.member-team-title{display:flex;align-items:center;gap:12px;margin:0 0 15px;color:var(--red-dark);font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.member-team-title:after{content:'';height:1px;flex:1;background:var(--line)}.member-team-empty{margin:0;padding:18px;border:1px dashed var(--pink);background:rgba(255,248,242,.62);color:#96525d;text-align:center;font-size:12px}
